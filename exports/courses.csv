@@ -1,0 +1,4 @@
+code,name,capacity,enrolled_count,prerequisites
+CS102,Data Structures,30,1,CS101
+CS101,Introduction to Computing,40,2,
+IT101,Introduction to Information Technology,40,1,

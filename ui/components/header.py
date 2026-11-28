@@ -1,5 +1,6 @@
 
 import tkinter as tk
+from pathlib import Path
 
 
 class Header(tk.Frame):
@@ -16,7 +17,6 @@ class Header(tk.Frame):
         self.build_header()
 
     def build_header(self):
-        # Main branding container
         branding = tk.Frame(
             self,
             bg="white"
@@ -27,7 +27,22 @@ class Header(tk.Frame):
             padx=25
         )
 
-        #Uni name and application name
+        logo_path = Path(__file__).resolve().parent.parent / "assets" / "qculogo.png"
+
+        self.logo_image = tk.PhotoImage(file=str(logo_path))
+        self.logo_image = self.logo_image.subsample(11, 11)
+
+        logo = tk.Label(
+            branding,
+            image=self.logo_image,
+            bg="white"
+        )
+        logo.pack(
+            side="left",
+            padx=(0, 12),
+            pady=10
+        )
+
         text_container = tk.Frame(
             branding,
             bg="white"
@@ -60,7 +75,7 @@ class Header(tk.Frame):
             anchor="w"
         )
 
-        #redunderline
+        # Red underline
         accent = tk.Frame(
             self,
             bg="#E30613",

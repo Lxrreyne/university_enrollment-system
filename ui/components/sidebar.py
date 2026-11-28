@@ -8,7 +8,8 @@ class Sidebar(tk.Frame):
         "Students",
         "Courses",
         "Enrollments",
-        "Records"
+        "Records",
+        "Reports",
     ]
 
     def __init__(self, parent, on_navigate):
