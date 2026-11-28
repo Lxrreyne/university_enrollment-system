@@ -9,7 +9,6 @@ class Sidebar(tk.Frame):
         "Courses",
         "Enrollments",
         "Records",
-        "Roster",
         "Reports",
     ]
 

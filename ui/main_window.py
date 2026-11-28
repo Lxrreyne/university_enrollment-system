@@ -1,7 +1,7 @@
+
 import tkinter as tk
 
 from .pages.records_page import RecordsPage
-from .pages.roster_page import RosterPage
 from .pages.reports_page import ReportsPage
 from .components.header import Header
 from .components.sidebar import Sidebar
@@ -89,15 +89,12 @@ class MainWindow:
         elif page_name == "Records":
             RecordsPage(self.page_container)
 
-        elif page_name == "Roster":
-            RosterPage(self.page_container)
-
         elif page_name == "Reports":
             ReportsPage(self.page_container)
 
-        # Faded logo at the back
+        # Faded logo at the back of whichever page was just built
         for page_frame in self.page_container.winfo_children():
-           add_watermark(page_frame)
+            add_watermark(page_frame)
 
     def _build_menubar(self):
         menubar = tk.Menu(self.root)
@@ -105,6 +102,6 @@ class MainWindow:
         nav = tk.Menu(menubar, tearoff=0)
         menubar.add_cascade(label="Navigate", menu=nav)
         for page in ["Dashboard", "Students", "Courses", "Enrollments",
-                     "Records", "Roster", "Reports"]:
+                     "Records", "Reports"]:
             nav.add_command(label=page,
                             command=lambda p=page: self.show_page(p))

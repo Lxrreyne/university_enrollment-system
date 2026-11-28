@@ -4,7 +4,8 @@
     "capacity": 40,
     "enrolled": [
       "25-0542",
-      "25-0543"
+      "25-0543",
+      "25-0615"
     ],
     "prerequisites": []
   },
@@ -22,7 +23,8 @@
     "name": "Introduction to Information Technology",
     "capacity": 40,
     "enrolled": [
-      "25-0543"
+      "25-0543",
+      "25-0615"
     ],
     "prerequisites": []
   }
