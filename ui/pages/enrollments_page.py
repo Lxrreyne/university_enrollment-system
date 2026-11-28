@@ -49,6 +49,14 @@ class EnrollmentsPage:
         self.status_label = tk.Label(sf, text="", font=("Arial", 10), bg="white")
         self.status_label.pack(anchor="w", pady=(10, 0))
 
+        # --- Submit Button ---
+        # Packed BEFORE the course list, with side="bottom", so it always gets
+        # its space first. The course list below then shrinks to whatever is left.
+        btn_frame = tk.Frame(self.frame, bg="#F1F3F5")
+        btn_frame.pack(side="bottom", fill="x", padx=25, pady=(0, 20))
+        tk.Button(btn_frame, text="Submit Enrollment", bg="#07549C", fg="white", font=("Arial", 10, "bold"),
+                  relief="flat", padx=20, pady=8, command=self.submit_enrollment).pack(side="right")
+
         # --- Course Selection Section ---
         c_frame = tk.Frame(self.frame, bg="white", relief="solid", bd=1)
         c_frame.pack(fill="both", expand=True, padx=25, pady=(0, 15))
@@ -62,7 +70,8 @@ class EnrollmentsPage:
         list_frame = tk.Frame(c_frame, bg="white")
         list_frame.pack(fill="both", expand=True, padx=20, pady=(0, 15))
 
-        canvas = tk.Canvas(list_frame, bg="white", highlightthickness=0)
+        # height = minimum size it asks for; expand=True below lets it grow on bigger windows
+        canvas = tk.Canvas(list_frame, bg="white", highlightthickness=0, height=120)
         scrollbar = ttk.Scrollbar(list_frame, orient="vertical", command=canvas.yview)
         self.check_frame = tk.Frame(canvas, bg="white")
 
@@ -78,11 +87,6 @@ class EnrollmentsPage:
 
         self.load_courses()
 
-        # --- Submit Button ---
-        btn_frame = tk.Frame(self.frame, bg="#F1F3F5")
-        btn_frame.pack(fill="x", padx=25, pady=(0, 20))
-        tk.Button(btn_frame, text="Submit Enrollment", bg="#07549C", fg="white", font=("Arial", 10, "bold"),
-                  relief="flat", padx=20, pady=8, command=self.submit_enrollment).pack(side="right")
 
     def load_courses(self):
         for w in self.check_frame.winfo_children():

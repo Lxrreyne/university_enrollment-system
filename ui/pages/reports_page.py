@@ -37,7 +37,7 @@ class ReportsPage:
                  ).pack(anchor="w", padx=25, pady=15)
 
         btn_frame = tk.Frame(self.frame, bg="#F1F3F5")
-        btn_frame.pack(fill="x", padx=25, pady=5)
+        btn_frame.pack(anchor="w", padx=25, pady=5)  # no fill="x": only as wide as the buttons
         for label, cmd in [
             ("Export Enrollments CSV", self._export_enrollments),
             ("Export Students CSV", self._export_students),

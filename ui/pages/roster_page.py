@@ -23,7 +23,7 @@ class RosterPage:
                  ).pack(anchor="w", padx=25)
 
         top = tk.Frame(self.frame, bg="#F1F3F5")
-        top.pack(fill="x", padx=25, pady=15)
+        top.pack(anchor="w", padx=25, pady=15)  # no fill="x": only as wide as its widgets
         tk.Label(top, text="Course:", bg="#F1F3F5").pack(side="left")
         self.course_var = tk.StringVar()
         self.combo = ttk.Combobox(top, textvariable=self.course_var,

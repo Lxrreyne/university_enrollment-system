@@ -1,4 +1,3 @@
-
 import tkinter as tk
 
 from .pages.records_page import RecordsPage
@@ -6,6 +5,7 @@ from .pages.roster_page import RosterPage
 from .pages.reports_page import ReportsPage
 from .components.header import Header
 from .components.sidebar import Sidebar
+from .components.watermark import add_watermark
 from .pages.dashboard import Dashboard
 from .pages.students_page import StudentsPage
 from .pages.courses_page import CoursesPage
@@ -94,6 +94,10 @@ class MainWindow:
 
         elif page_name == "Reports":
             ReportsPage(self.page_container)
+
+        # Faded logo at the back
+        for page_frame in self.page_container.winfo_children():
+           add_watermark(page_frame)
 
     def _build_menubar(self):
         menubar = tk.Menu(self.root)
