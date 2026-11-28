@@ -1,9 +1,10 @@
-
 import tkinter as tk
 
 from .pages.records_page import RecordsPage
+from .pages.reports_page import ReportsPage
 from .components.header import Header
 from .components.sidebar import Sidebar
+from .components.watermark import add_watermark
 from .pages.dashboard import Dashboard
 from .pages.students_page import StudentsPage
 from .pages.courses_page import CoursesPage
@@ -12,13 +13,8 @@ from .pages.enrollments_page import EnrollmentsPage
 
 class MainWindow:
 
-    def __init__(self, root, student_service, course_service, enrollment_service,
-                 report_service=None):
+    def __init__(self, root):
         self.root = root
-        self.student_service = student_service
-        self.course_service = course_service
-        self.enrollment_service = enrollment_service
-        self.report_service = report_service
 
         self.root.title("QCU - Course Registration System")
         self.root.geometry("1280x800")
@@ -68,28 +64,31 @@ class MainWindow:
         self.show_page("Dashboard")
 
     def show_page(self, page_name):
-        self.current_page = page_name
+
+        self.sidebar.set_active(page_name)
 
         # Clear previous page
         for widget in self.page_container.winfo_children():
             widget.destroy()
 
         if page_name == "Dashboard":
-            Dashboard(self.page_container, self.student_service, self.course_service,
-                      self.enrollment_service)
+            Dashboard(self.page_container)
 
         elif page_name == "Students":
-            StudentsPage(self.page_container, self.student_service,
-                         self.enrollment_service, self.course_service)
+            StudentsPage(self.page_container)
 
         elif page_name == "Courses":
-            CoursesPage(self.page_container, self.course_service,
-                        self.enrollment_service, self.student_service)
+            CoursesPage(self.page_container)
 
         elif page_name == "Enrollments":
-            EnrollmentsPage(self.page_container, self.student_service,
-                            self.course_service, self.enrollment_service)
+            EnrollmentsPage(self.page_container)
 
         elif page_name == "Records":
-            RecordsPage(self.page_container, self.enrollment_service,
-                        self.student_service, self.course_service)
+            RecordsPage(self.page_container)
+
+        elif page_name == "Reports":
+            ReportsPage(self.page_container)
+
+        # Faded logo at the back of whichever page was just built
+        for page_frame in self.page_container.winfo_children():
+            add_watermark(page_frame)
