@@ -1,45 +1,225 @@
-# TEST FILE for course_dictionary.py
-from data_structures.course_dictionary import CourseDictionary 
-cd = CourseDictionary()
+from data_structures.course_dictionary import CourseDictionary
 
-# TEST 1: Add a new course
-result = cd.add_course("CC101", "Intro to Programming", 2)
-print("Add course: ", result) # dapat True 
 
-# TEST 2: Add a new course with prerequisite
-result = cd.add_course("CC102", "Data Structures & Algorithms", 2, ["CC101"])
-print("Add course with prerequisite: ", cd.get_course("CC102"))
+# ---------- SAMPLE DATASET ----------
+def make_sample_dictionary():
+    courses = CourseDictionary()
+    courses.add_course("CS101", "Intro to Programming", 2)
+    courses.add_course("CS102", "Data Structures", 1, ["CS101"])
+    courses.add_course("CS201", "Algorithms", 3, ["CS101", "CS102"])
+    return courses
 
-# TEST 3: Add duplicate course (dapat hindi na madagdag)
-result = cd.add_course("CC101", "Intro to Programming", 2)
-print("Add duplicate course: ", result) # dapat False
 
-# TEST 4: Check course_exists
-print("Course exists (Real Code): ", cd.course_exists("CC101")) # dapat True
-print("Course exists (Fake Code): ", cd.course_exists("CC999")) # dapat False
+# ---------- __init__ ----------
+def test_new_dictionary_is_empty():
+    courses = CourseDictionary()
+    assert courses.courses == {}
 
-# TEST 5: Check has_slot (dapat may slot pa, kasi 0 pa lang naka-enroll)
-print("Has slot:", cd.has_slot("CC101")) # dapat True
 
-# TEST 6: Enroll students hanggang mapuno
-cd.enroll_student("CC101", "26-0001")
-cd.enroll_student("CC101", "26-0002")
-print("Has slot after full: ", cd.has_slot("CC101")) # dapat False (capacity 2, puno na)
+# ---------- add_course() ----------
+def test_add_course_normal():
+    courses = CourseDictionary()
+    assert courses.add_course("CS101", "Intro", 30) is True
+    assert "CS101" in courses.courses
 
-# TEST 7: Try enroll even it is full
-result = cd.enroll_student("CC101", "26-0003")
-print("Enroll when full: ", result) # dapat False
 
-# TEST 8: Drop a student
-cd.drop_student("CC101", "26-0002")
-print("Has slot after drop: ", cd.has_slot("CC101")) # dapat True
+def test_add_course_saves_correct_details():
+    courses = CourseDictionary()
+    courses.add_course("CS102", "Data Structures", 25, ["CS101"])
+    course = courses.courses["CS102"]
+    assert course["name"] == "Data Structures"
+    assert course["capacity"] == 25
+    assert course["enrolled"] == set()
+    assert course["prerequisites"] == {"CS101"}
 
-# TEST 9: Check meets_prerequisites
-completed = {"CS101"}
-print("Meets prereq CC102:", cd.meets_prerequisites("CC102", completed))  # dapat True
 
-completed_wala = set()
-print("Meets prereq CC102 (walang tapos):", cd.meets_prerequisites("CC102", completed_wala))  # dapat False
+def test_add_course_without_prerequisites_is_empty_set():
+    courses = CourseDictionary()
+    courses.add_course("CS101", "Intro", 30)
+    assert courses.courses["CS101"]["prerequisites"] == set()
 
-# TEST 10: Get all course
-print("All course: ", cd.get_all_courses())
+
+def test_add_course_duplicate_returns_false():
+    courses = CourseDictionary()
+    courses.add_course("CS101", "Intro", 30)
+    assert courses.add_course("CS101", "Another Name", 10) is False
+
+
+def test_add_course_duplicate_keeps_original():
+    courses = CourseDictionary()
+    courses.add_course("CS101", "Intro", 30)
+    courses.add_course("CS101", "Another Name", 10)
+    assert courses.courses["CS101"]["name"] == "Intro"
+    assert courses.courses["CS101"]["capacity"] == 30
+
+
+# ---------- get_course() ----------
+def test_get_course_found():
+    courses = make_sample_dictionary()
+    course = courses.get_course("CS101")
+    assert course["name"] == "Intro to Programming"
+    assert course["capacity"] == 2
+
+
+def test_get_course_not_found_returns_none():
+    courses = make_sample_dictionary()
+    assert courses.get_course("XXX999") is None
+
+
+def test_get_course_empty_dictionary():
+    courses = CourseDictionary()
+    assert courses.get_course("CS101") is None
+
+
+# ---------- course_exists() ----------
+def test_course_exists_true():
+    courses = make_sample_dictionary()
+    assert courses.course_exists("CS101") is True
+
+
+def test_course_exists_false():
+    courses = make_sample_dictionary()
+    assert courses.course_exists("XXX999") is False
+
+
+def test_course_exists_empty_dictionary():
+    courses = CourseDictionary()
+    assert courses.course_exists("CS101") is False
+
+
+# ---------- has_slot() ----------
+def test_has_slot_true_when_empty():
+    courses = make_sample_dictionary()
+    assert courses.has_slot("CS101") is True
+
+
+def test_has_slot_true_when_partly_filled():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS101", "2024-001")  # capacity is 2
+    assert courses.has_slot("CS101") is True
+
+
+def test_has_slot_false_when_full():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS102", "2024-001")  # capacity is 1
+    assert courses.has_slot("CS102") is False
+
+
+def test_has_slot_false_when_capacity_is_zero():
+    courses = CourseDictionary()
+    courses.add_course("CS999", "Closed Course", 0)
+    assert courses.has_slot("CS999") is False
+
+
+def test_has_slot_course_not_found():
+    courses = make_sample_dictionary()
+    assert courses.has_slot("XXX999") is False
+
+
+# ---------- enroll_student() ----------
+def test_enroll_student_normal():
+    courses = make_sample_dictionary()
+    assert courses.enroll_student("CS101", "2024-001") is True
+    assert "2024-001" in courses.courses["CS101"]["enrolled"]
+
+
+def test_enroll_student_multiple_students():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS101", "2024-001")
+    courses.enroll_student("CS101", "2024-002")
+    assert courses.courses["CS101"]["enrolled"] == {"2024-001", "2024-002"}
+
+
+def test_enroll_student_course_full_returns_false():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS102", "2024-001")  # capacity is 1
+    assert courses.enroll_student("CS102", "2024-002") is False
+    assert courses.courses["CS102"]["enrolled"] == {"2024-001"}
+
+
+def test_enroll_student_course_not_found():
+    courses = make_sample_dictionary()
+    assert courses.enroll_student("XXX999", "2024-001") is False
+
+
+def test_enroll_student_same_student_twice_is_stored_once():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS101", "2024-001")
+    courses.enroll_student("CS101", "2024-001")
+    assert len(courses.courses["CS101"]["enrolled"]) == 1
+
+
+# ---------- drop_student() ----------
+def test_drop_student_normal():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS101", "2024-001")
+    assert courses.drop_student("CS101", "2024-001") is True
+    assert "2024-001" not in courses.courses["CS101"]["enrolled"]
+
+
+def test_drop_student_frees_slot():
+    courses = make_sample_dictionary()
+    courses.enroll_student("CS102", "2024-001")  # now full
+    courses.drop_student("CS102", "2024-001")
+    assert courses.has_slot("CS102") is True
+    assert courses.enroll_student("CS102", "2024-002") is True
+
+
+def test_drop_student_not_enrolled_does_not_crash():
+    courses = make_sample_dictionary()
+    # student was never enrolled; the code uses discard(), so this is safe
+    assert courses.drop_student("CS101", "9999-999") is True
+    assert courses.courses["CS101"]["enrolled"] == set()
+
+
+def test_drop_student_course_not_found():
+    courses = make_sample_dictionary()
+    assert courses.drop_student("XXX999", "2024-001") is False
+
+
+# ---------- meets_prerequisites() ----------
+def test_meets_prerequisites_no_prerequisites():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("CS101", []) is True
+
+
+def test_meets_prerequisites_all_completed():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("CS201", ["CS101", "CS102"]) is True
+
+
+def test_meets_prerequisites_extra_completed_courses_ok():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("CS102", ["CS101", "MA101"]) is True
+
+
+def test_meets_prerequisites_missing_one():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("CS201", ["CS101"]) is False
+
+
+def test_meets_prerequisites_none_completed():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("CS102", []) is False
+
+
+def test_meets_prerequisites_works_with_set():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("CS102", {"CS101"}) is True
+
+
+def test_meets_prerequisites_course_not_found():
+    courses = make_sample_dictionary()
+    assert courses.meets_prerequisites("XXX999", ["CS101"]) is False
+
+
+# ---------- get_all_courses() ----------
+def test_get_all_courses_normal():
+    courses = make_sample_dictionary()
+    all_courses = courses.get_all_courses()
+    assert set(all_courses.keys()) == {"CS101", "CS102", "CS201"}
+
+
+def test_get_all_courses_empty():
+    courses = CourseDictionary()
+    assert courses.get_all_courses() == {}
