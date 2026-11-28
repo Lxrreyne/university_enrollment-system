@@ -1,4 +1,3 @@
-
 import tkinter as tk
 
 from .pages.records_page import RecordsPage
@@ -22,8 +21,6 @@ class MainWindow:
         self.root.minsize(1000, 650)
 
         self.root.configure(bg="#F1F3F5")
-
-        self._build_menubar()
 
         self.build_layout()
 
@@ -95,13 +92,3 @@ class MainWindow:
         # Faded logo at the back of whichever page was just built
         for page_frame in self.page_container.winfo_children():
             add_watermark(page_frame)
-
-    def _build_menubar(self):
-        menubar = tk.Menu(self.root)
-        self.root.config(menu=menubar)
-        nav = tk.Menu(menubar, tearoff=0)
-        menubar.add_cascade(label="Navigate", menu=nav)
-        for page in ["Dashboard", "Students", "Courses", "Enrollments",
-                     "Records", "Reports"]:
-            nav.add_command(label=page,
-                            command=lambda p=page: self.show_page(p))
